@@ -1,0 +1,11 @@
+# Klonede repoer. Hvert repo har egen Git-historikk.
+/repos/
+
+# Avhengigheter installert av pnpm.
+node_modules/
+
+# macOS-metadata.
+.DS_Store
+
+# Eksport fra fnr-guard kan inneholde personopplysninger.
+/fnr-funn*.txt

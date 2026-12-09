@@ -1,0 +1,117 @@
+# tiltak-developer
+
+Utviklermiljø for Team Tiltak. Repoet samler skript og dokumentasjon for å klone, oppdatere og jobbe på tvers av teamets repoer. Applikasjonskoden ligger i de enkelte repoene.
+
+Team Tiltak lager løsningene for arbeidsmarkedstiltak der Nav, arbeidsgiver og deltaker inngår en avtale, for eksempel arbeidstrening, lønnstilskudd, mentor og sommerjobb. Avtaleløsningen håndterer avtalene og tilskuddsperiodene. Refusjonsløsningen lar arbeidsgivere kreve refusjon for tilskudd som er innvilget.
+
+Repoet bygger på [navikt/watson-developer](https://github.com/navikt/watson-developer). Hva vi har tatt over, og hva som gjenstår, står i [tiltak-developer-feature-inventory.md](tiltak-developer-feature-inventory.md).
+
+## Kom i gang
+
+```bash
+git clone https://github.com/navikt/tiltak-developer.git
+cd tiltak-developer
+./scripts/setup-harness.sh     # cplt-sandbox, nav-pilot og agent
+./scripts/clone-repos.sh       # kloner repoene til repos/
+```
+
+Kjør `setup-harness.sh` i en vanlig terminal, utenfor cplt-sandboxen. Skriptet installerer cplt og nav-pilot med Homebrew og oppretter eller oppdaterer `~/.config/cplt/config.toml`. Velg agent med `--agent opencode`, `--agent copilot` eller `--agent pi`. Standard er opencode.
+
+`~/.config/cplt/config.toml` er felles for alle prosjektene du kjører cplt i. Skriptet setter innstillingene under `[sandbox]` hver gang det kjøres, også om du har endret dem selv. `allow_env_files = false` gjelder derfor alle prosjektene dine, ikke bare `tiltak-developer`. Skriptet tar backup av filen før det endrer den.
+
+Sandboxen får ikke lese `~/.gradle/gradle.properties` med mindre du kjører skriptet med `--allow-gradle-properties`. Fila inneholder ofte tokens til GitHub Packages. Sandboxen får heller ikke lese `.env`-filer eller `~/.kube/config`.
+
+## Repoer
+
+Repoene står i [`repos.txt`](repos.txt), ett per linje. `clone-repos.sh` kloner dem til `repos/<repo>`, som Git ignorerer.
+
+| Repo | Teknologi | Beskrivelse | Namespace |
+|---|---|---|---|
+| [tiltaksgjennomforing](https://github.com/navikt/tiltaksgjennomforing) | React, Vite, pnpm | Frontend for avtaleløsningen. Kjører som ekstern app (deltaker, arbeidsgiver, mentor) og intern app (veileder, beslutter) | `arbeidsgiver` |
+| [tiltaksgjennomforing-api](https://github.com/navikt/tiltaksgjennomforing-api) | Java, Spring Boot | Backend for avtaler og tilskuddsperioder, med tilgangskontroll | `arbeidsgiver` (FSS) |
+| [tiltaksgjennomforing-prosess](https://github.com/navikt/tiltaksgjennomforing-prosess) | Java, Spring Boot | Har ingen README | `arbeidsgiver` (FSS) |
+| [tiltaksgjennomforing-varsel](https://github.com/navikt/tiltaksgjennomforing-varsel) | Java, Spring Boot | Sender SMS-varsler via Altinn fra Kafka | `arbeidsgiver` (FSS) |
+| [tiltak-refusjon](https://github.com/navikt/tiltak-refusjon) | React, pnpm workspaces | Frontend for refusjon. Egne apper for arbeidsgiver og saksbehandler | `arbeidsgiver` |
+| [tiltak-refusjon-api](https://github.com/navikt/tiltak-refusjon-api) | Kotlin, Spring Boot | Backend for refusjonskrav fra arbeidsgivere og oppfølging fra saksbehandlere | `arbeidsgiver` |
+| [tiltak-okonomi](https://github.com/navikt/tiltak-okonomi) | Kotlin, Spring Boot | Kommunikasjon med OeBS om utbetaling | `arbeidsgiver` |
+| [tiltak-tilsagnsbrev](https://github.com/navikt/tiltak-tilsagnsbrev) | Java, Spring Boot | Lager PDF av tilsagnsbrev fra Arena, journalfører og sender via Altinn | `arbeidsgiver` (FSS) |
+| [tiltak-vedtaksbrev](https://github.com/navikt/tiltak-vedtaksbrev) | Kotlin, Spring Boot | Sender vedtaksbrev til brukere | `arbeidsgiver` |
+| [tiltak-pdfgen](https://github.com/navikt/tiltak-pdfgen) | pdfgenrs, Typst | Lager PDF-dokumenter | `arbeidsgiver` |
+| [tiltak-notifikasjon](https://github.com/navikt/tiltak-notifikasjon) | Kotlin, Spring Boot | Notifikasjoner til deltakere på Min side | `team-tiltak` |
+| [tiltak-hendelse-aktivitetsplan](https://github.com/navikt/tiltak-hendelse-aktivitetsplan) | Kotlin, Ktor | Lager aktivitetskort i aktivitetsplanen fra avtalehendelser | `team-tiltak` |
+| [tiltak-auditlogger](https://github.com/navikt/tiltak-auditlogger) | Kotlin, Spring Boot | Sender audithendelser fra API-ene videre til ArcSight | `team-tiltak` |
+| [tiltak-datadeling](https://github.com/navikt/tiltak-datadeling) | Kotlin, Spring Boot | API for å dele tiltaksdata med andre team i Nav | `team-tiltak` |
+| [tiltak-stillingstitler](https://github.com/navikt/tiltak-stillingstitler) | Node.js | Typeahead for stillingstitler | `arbeidsgiver` |
+| [tiltak-fakelogin](https://github.com/navikt/tiltak-fakelogin) | Node.js | Falsk innlogging for lokal kjøring og test | `arbeidsgiver` |
+| [tiltak-felles](https://github.com/navikt/tiltak-felles) | Maven | Felles bibliotek, blant annet `tiltak-persondata` | |
+| [tiltak-kafka](https://github.com/navikt/tiltak-kafka) | Konfigurasjon | Kafka-topics for teamets apper | |
+
+Namespace og cluster kommer fra Nais-manifestene i hvert repo. FSS betyr at appen kjører on-prem i `dev-fss` og `prod-fss`.
+
+Nytt repo: legg navnet til i `repos.txt` og kjør `./scripts/clone-repos.sh`.
+
+## Klone og oppdatere repoene
+
+```bash
+./scripts/clone-repos.sh                # klon nye repoer og oppdater eksisterende
+./scripts/clone-repos.sh --no-install   # uten frontend-avhengigheter
+./scripts/sync-repos.sh                 # oppdater tiltak-developer og alle repoer i repos/
+```
+
+Begge skriptene oppdaterer med `git pull --ff-only`. De hopper over repoer med ucommittede endringer i sporede filer, så lokalt arbeid blir ikke overskrevet. `sync-repos.sh` bytter aldri branch, og hopper over repoer som ikke står på standardbranchen.
+
+`clone-repos.sh` installerer frontend-avhengigheter med `pnpm install --frozen-lockfile` i repoer som har `pnpm-lock.yaml`. Repoer uten `pnpm-lock.yaml` hoppes over. Teamet bruker pnpm, ikke npm eller yarn.
+
+Til slutt installerer `clone-repos.sh` fnr-guard-hookene i `tiltak-developer` og alle repoene i `repos/`.
+
+## fnr-guard
+
+[fnr-guard](https://github.com/navikt/fnr-guard) stopper commits som inneholder gyldige fødselsnumre eller D-numre. GitHub Actions kjører den på pull requests og push til `main`. Lokalt kjører den som Git-hook.
+
+fnr-guard er en devDependency i `package.json` og hentes fra GitHub Packages. `~/.npmrc` må ha et token med `read:packages` (se [fnr-guard-README](https://github.com/navikt/fnr-guard#før-du-starter-tilgang-til-github-packages)). Installer før du installerer hookene:
+
+```bash
+pnpm install
+```
+
+```bash
+./scripts/install-git-hooks.sh           # installer i tiltak-developer og repos/*
+./scripts/install-git-hooks.sh --status  # vis status
+```
+
+`.fnr-guard.json` bestemmer hva som skannes. `roots` er `tiltak-developer` og alle repoene i `repos/`, så hookene installeres og skanner i alle repoene. Repoene i `repos/` har ikke egen config og bruker den i `tiltak-developer`. Er et tall ikke et ekte fødselsnummer, kan du unnta linja med `fnr-guard-ignore: <begrunnelse>`.
+
+For å sjekke om funn i historikken er ekte personer, kan du eksportere numrene til en fil utenfor repoet:
+
+```bash
+node scripts/eksporter-funn.mjs ~/fnr-funn.txt --history
+```
+
+Fila inneholder personopplysninger hvis numrene er ekte. Slett den når du er ferdig, og legg den aldri i et Git-repo.
+
+## Katalogstruktur
+
+```
+tiltak-developer/
+├── repos.txt
+├── package.json         ← fnr-guard som devDependency
+├── .npmrc               ← @navikt-pakker fra GitHub Packages, uten token
+├── .fnr-guard.json
+├── .github/workflows/fnr-guard.yml
+├── scripts/
+│   ├── clone-repos.sh
+│   ├── sync-repos.sh
+│   ├── setup-harness.sh
+│   ├── lib/cplt_config.py   ← skriver cplt-konfigurasjonen for setup-harness.sh
+│   ├── install-git-hooks.sh
+│   └── eksporter-funn.mjs
+└── repos/                ← klonede repoer, ignorert av Git
+```
+
+## Nyttige lenker
+
+| Ressurs | Lenke |
+|---|---|
+| GitHub-team | [navikt/team-tiltak](https://github.com/orgs/navikt/teams/team-tiltak) |
+| Slack | [#arbeidsgiver-tiltak](https://nav-it.slack.com/archives/CCM9QUY3U) |
+| Nais console | [console.nav.cloud.nais.io](https://console.nav.cloud.nais.io) |

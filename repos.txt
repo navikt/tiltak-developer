@@ -1,0 +1,21 @@
+# Repoer som scripts/clone-repos.sh kloner til repos/<repo>.
+# Ett reponavn per linje under github.com/navikt. Linjer som starter med # ignoreres.
+
+tiltak-auditlogger
+tiltak-datadeling
+tiltak-fakelogin
+tiltak-felles
+tiltak-hendelse-aktivitetsplan
+tiltak-kafka
+tiltak-notifikasjon
+tiltak-okonomi
+tiltak-pdfgen
+tiltak-refusjon
+tiltak-refusjon-api
+tiltak-stillingstitler
+tiltak-tilsagnsbrev
+tiltak-vedtaksbrev
+tiltaksgjennomforing
+tiltaksgjennomforing-api
+tiltaksgjennomforing-prosess
+tiltaksgjennomforing-varsel

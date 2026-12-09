@@ -1,0 +1,9 @@
+{
+  "name": "tiltak-developer",
+  "private": true,
+  "description": "Utviklermiljø for Team Tiltak",
+  "packageManager": "pnpm@11.1.2",
+  "devDependencies": {
+    "@navikt/fnr-guard": "1.0.0"
+  }
+}
