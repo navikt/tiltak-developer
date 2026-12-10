@@ -79,6 +79,8 @@ pnpm install
 ./scripts/install-git-hooks.sh --status  # vis status
 ```
 
+Repoer som bruker husky (`tiltaksgjennomforing` og `tiltak-refusjon`), styrer hookene selv, så fnr-guard kan ikke installere hooks der. De må ha fnr-guard i `.husky/pre-commit`, som fnr-guard foreslår: `FNR_GUARD_HOOK=1 npx fnr-guard scan --staged`. `install-git-hooks.sh --status` sjekker at linja står der.
+
 `.fnr-guard.json` bestemmer hva som skannes. `roots` er `tiltak-developer` og alle repoene i `repos/`, så hookene installeres og skanner i alle repoene. Repoene i `repos/` har ikke egen config og bruker den i `tiltak-developer`. Er et tall ikke et ekte fødselsnummer, kan du unnta linja med `fnr-guard-ignore: <begrunnelse>`.
 
 For å sjekke om funn i historikken er ekte personer, kan du eksportere numrene til en fil utenfor repoet:
