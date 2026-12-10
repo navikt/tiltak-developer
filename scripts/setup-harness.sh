@@ -19,7 +19,6 @@ info() { echo -e "  ${BOLD}ℹ${NC}  $1"; }
 
 AGENT_ARG=""
 AGENT_FLAG_SET=false
-ALLOW_GRADLE_PROPERTIES=false
 while [[ "$#" -gt 0 ]]; do
     case "$1" in
         --agent)
@@ -28,8 +27,7 @@ while [[ "$#" -gt 0 ]]; do
             AGENT_FLAG_SET=true
             shift
             ;;
-        --allow-gradle-properties) ALLOW_GRADLE_PROPERTIES=true ;;
-        *) fail "Ukjent argument: $1. Bruk --agent <navn> og eventuelt --allow-gradle-properties." ;;
+        *) fail "Ukjent argument: $1. Bruk --agent <navn>." ;;
     esac
     shift
 done
@@ -175,13 +173,14 @@ else
     fi
 fi
 
-# ─── Detekter JDK (for Gradle-prosjektene) ────────────────────────────
+# ─── Detekter JDK (for Maven-prosjektene) ─────────────────────────────
 
 detect_java_home() {
     # Foretrekk en Homebrew-installert JDK — disse ligger under /opt/homebrew/
     # og unngår cplt-sandboxens read-blokkering av ~/Library/Java/JavaVirtualMachines.
     local brew_jdk
-    for formula in openjdk@21 openjdk; do
+    # Repoene bruker Java 25 og 21. Homebrew-formelen openjdk er nyeste versjon.
+    for formula in openjdk@25 openjdk openjdk@21; do
         if brew_jdk="$(brew --prefix "$formula" 2>/dev/null)" && [[ -d "$brew_jdk" ]]; then
             echo "$brew_jdk"
             return
@@ -203,7 +202,7 @@ detect_java_home() {
 }
 
 echo ""
-echo -e "${BOLD}Java/JDK (for Gradle-prosjektene):${NC}"
+echo -e "${BOLD}Java/JDK (for Maven-prosjektene):${NC}"
 
 JAVA_HOME_PATH=""
 JDK_IS_JENV_MANAGED=false
@@ -211,12 +210,12 @@ if JAVA_HOME_PATH=$(detect_java_home); then
     if [[ "$JAVA_HOME_PATH" == "$HOME/Library/Java/JavaVirtualMachines/"* ]]; then
         JDK_IS_JENV_MANAGED=true
         ok "Detektert (jenv-styrt): $JAVA_HOME_PATH"
-        info "Denne stien legges til allow.read — anbefaler ellers en Homebrew-JDK (brew install openjdk@21)"
+        info "Denne stien legges til allow.read — anbefaler ellers en Homebrew-JDK (brew install openjdk@25)"
     else
         ok "Detektert (Homebrew): $JAVA_HOME_PATH"
     fi
 else
-    skip "Fant ingen JDK automatisk — installer med: brew install openjdk@21"
+    skip "Fant ingen JDK automatisk — installer med: brew install openjdk@25"
 fi
 
 # ─── Generer cplt-config ─────────────────────────────────────────────────────
@@ -234,12 +233,14 @@ TILTAK_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # Bygg read-array
 # - Xcode CLI tools (git, clang etc.)
 # - node version manager (hvis detektert)
-# - ~/.gradle/gradle.properties, BARE med --allow-gradle-properties.
-#   Avvik fra Watson: Watson gir alltid lesetilgang. Fila inneholder ofte
-#   credentials for GitHub Packages (gpr.user/gpr.key), så vi gir ikke tilgang
-#   før vi vet at et av våre repoer trenger den i sandboxen.
+# - Ingen Maven-filer. Repoene henter interne pakker fra Navs speil av GitHub
+#   Packages (github-package-registry-mirror.gc.nav.no), som ikke krever token.
+#   Sandboxen trenger derfor ikke ~/.m2/settings.xml. ~/.m2/repository er
+#   lokal cache for Maven, ikke secrets.
+#   Avvik fra Watson: Watson gir lesetilgang til ~/.gradle/gradle.properties,
+#   som ofte inneholder token til GitHub Packages.
 # - detektert JDK (Homebrew eller jenv-styrt) — se detect_java_home over.
-#   Gradle kan trenge å lese JDK-filer direkte (f.eks. under toolchain-oppdagelse),
+#   Maven og IDE-er kan trenge å lese JDK-filer direkte,
 #   så vi legger til stien uansett hvilken JDK som ble funnet.
 #
 # NB: ~/.kube/config gis bevisst IKKE lesetilgang her. Filen inneholder som
@@ -251,9 +252,6 @@ TILTAK_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # ~/.config/cplt/config.toml hvis du bevisst ønsker at agenten skal kunne
 # bruke kubectl/Tilt.
 READ_PATHS='["/Applications/Xcode.app"'
-if [[ "$ALLOW_GRADLE_PROPERTIES" == true ]]; then
-    READ_PATHS="$READ_PATHS, \"$HOME/.gradle/gradle.properties\""
-fi
 if [[ -n "$NODE_PATH" ]]; then
     READ_PATHS="$READ_PATHS, \"$NODE_PATH\""
 fi
@@ -361,7 +359,7 @@ info "MCP-oppsett er ikke laget ennå for tiltak-developer"
 # cplt-sandboxen leser config ved oppstart av den sandboxede prosessen.
 # Hvis vi nettopp endret configen mens en agent/økt allerede kjører inne i
 # sandboxen (dvs. $__CPLT_WRAPPED er satt), vil den økten fortsette å bruke de
-# gamle tilgangene — og kommandoer som gradle vil da feile med
+# gamle tilgangene — og kommandoer som mvn vil da feile med
 # "Operation not permitted" helt til økten restartes.
 if [[ "$CONFIG_CHANGED" == true ]]; then
     echo ""
@@ -369,7 +367,7 @@ if [[ "$CONFIG_CHANGED" == true ]]; then
         echo -e "${YELLOW}⚠${NC}  Denne økten kjører allerede inne i cplt-sandboxen med den forrige konfigurasjonen."
         echo "   De nye tilgangene trer først i kraft i en ny økt."
         echo "   Avslutt denne $AGENT-økten og start den på nytt før du fortsetter,"
-        echo "   ellers vil kommandoer som gradle sannsynligvis feile."
+        echo "   ellers vil kommandoer som mvn sannsynligvis feile."
     else
         info "Restart '$AGENT' (eller åpne en ny terminal) for at de nye cplt-tilgangene skal tre i kraft."
     fi

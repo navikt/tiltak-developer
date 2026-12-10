@@ -189,7 +189,6 @@ if not config_file.exists():
         "quiet = true",
         "deny_clipboard = false",
         "allow_jvm_attach = true",
-        "gradle_init = true",
         "allow_docker = true",
         f"allow_cache_exec = {serialize_array(fresh_cache_exec)}",
         "",
@@ -238,7 +237,6 @@ desired_sandbox = {
     "yes": True,
     "deny_clipboard": False,
     "allow_jvm_attach": True,
-    "gradle_init": True,
     "allow_docker": True,
     "allow_cache_exec": ["ms-playwright"],
 }

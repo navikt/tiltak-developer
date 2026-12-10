@@ -19,7 +19,7 @@ Kjør `setup-harness.sh` i en vanlig terminal, utenfor cplt-sandboxen. Skriptet 
 
 `~/.config/cplt/config.toml` er felles for alle prosjektene du kjører cplt i. Skriptet setter innstillingene under `[sandbox]` hver gang det kjøres, også om du har endret dem selv. `allow_env_files = false` gjelder derfor alle prosjektene dine, ikke bare `tiltak-developer`. Skriptet tar backup av filen før det endrer den.
 
-Sandboxen får ikke lese `~/.gradle/gradle.properties` med mindre du kjører skriptet med `--allow-gradle-properties`. Fila inneholder ofte tokens til GitHub Packages. Sandboxen får heller ikke lese `.env`-filer eller `~/.kube/config`.
+Sandboxen får ikke lese `.env`-filer eller `~/.kube/config`. Den får heller ingen ekstra tilgang for Maven. Repoene henter interne pakker fra Navs speil av GitHub Packages, som ikke krever token, så `~/.m2/settings.xml` trengs ikke.
 
 ## Repoer
 
