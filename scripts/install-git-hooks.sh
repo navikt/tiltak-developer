@@ -84,15 +84,30 @@ fjern_gammel_husky_blokk() {
 # om å endre pre-commit, fjernes. Setter husky_mangler til antall husky-repoer
 # uten fnr-guard.
 husky_mangler=0
+
+# Farger ✓, ✗ og ⚠ som doctor.sh gjør, men bare når utskriften går til en terminal.
+if [[ -t 1 ]]; then
+  GREEN=$'\033[0;32m'; YELLOW=$'\033[0;33m'; RED=$'\033[0;31m'; NC=$'\033[0m'
+else
+  GREEN=''; YELLOW=''; RED=''; NC=''
+fi
+skriv() {
+  local linje="$1"
+  linje="${linje/✓/${GREEN}✓${NC}}"
+  linje="${linje/✗/${RED}✗${NC}}"
+  linje="${linje/⚠/${YELLOW}⚠${NC}}"
+  printf '%s\n' "$linje"
+}
+
 vis_status() {
   local linje repo_rel hopp=false
   while IFS= read -r linje; do
     if [[ "$linje" =~ ^([[:space:]]*)(✗|⚠)\ ([^:]+):\ .*bruker\ husky ]]; then
       repo_rel="${BASH_REMATCH[3]}"
       if grep -qs 'fnr-guard' "$ROOT_REPO_DIR/$repo_rel/.husky/pre-commit"; then
-        echo "${BASH_REMATCH[1]}✓ $repo_rel: husky, fnr-guard står i .husky/pre-commit"
+        skriv "${BASH_REMATCH[1]}✓ $repo_rel: husky, fnr-guard står i .husky/pre-commit"
       else
-        echo "${BASH_REMATCH[1]}✗ $repo_rel: husky, fnr-guard mangler i .husky/pre-commit"
+        skriv "${BASH_REMATCH[1]}✗ $repo_rel: husky, fnr-guard mangler i .husky/pre-commit"
         husky_mangler=$((husky_mangler + 1))
       fi
       hopp=true
@@ -102,7 +117,7 @@ vis_status() {
       continue
     fi
     hopp=false
-    echo "$linje"
+    skriv "$linje"
   done
 }
 
