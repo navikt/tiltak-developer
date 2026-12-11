@@ -6,7 +6,7 @@
 #
 # Repoene ligger i repos/<repo>. Skriptet bytter aldri branch og bruker kun
 # fetch og fast-forward-pull når det oppdaterer repoer.
-# Kontroll av hooks, MCP og agentpakke kan legges til senere.
+# Kontroll av hooks og MCP kan legges til senere.
 
 set -o pipefail
 
