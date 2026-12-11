@@ -70,6 +70,8 @@ export JAVA_HOME="$(brew --prefix openjdk@25)/libexec/openjdk.jdk/Contents/Home"
 ./scripts/clone-repos.sh                # klon nye repoer og oppdater eksisterende
 ./scripts/clone-repos.sh --no-install   # uten frontend-avhengigheter
 ./scripts/sync-repos.sh                 # oppdater tiltak-developer og alle repoer i repos/
+./scripts/status-repos.sh               # branch og endrede filer i alle repoene
+./scripts/status-repos.sh --changed     # bare repoer med endringer eller annen branch
 ```
 
 Begge skriptene oppdaterer med `git pull --ff-only`. De hopper over repoer med ucommittede endringer i sporede filer, så lokalt arbeid blir ikke overskrevet. `sync-repos.sh` bytter aldri branch, og hopper over repoer som ikke står på standardbranchen.
@@ -118,6 +120,7 @@ tiltak-developer/
 │   ├── clone-repos.sh
 │   ├── doctor.sh
 │   ├── sync-repos.sh
+│   ├── status-repos.sh
 │   ├── setup-harness.sh
 │   ├── lib/cplt_config.py   ← skriver cplt-konfigurasjonen for setup-harness.sh
 │   ├── install-git-hooks.sh
