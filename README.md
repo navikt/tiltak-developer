@@ -13,7 +13,10 @@ git clone https://github.com/navikt/tiltak-developer.git
 cd tiltak-developer
 ./scripts/setup-harness.sh     # cplt-sandbox, nav-pilot og agent
 ./scripts/clone-repos.sh       # kloner repoene til repos/
+./scripts/doctor.sh            # sjekker verktøy og versjoner
 ```
+
+`doctor.sh` installerer ingenting. Den sjekker blant annet Java 25, Maven, Node 26, pnpm, Docker, cplt og fnr-guard, og skriver hva som mangler.
 
 Kjør `setup-harness.sh` i en vanlig terminal, utenfor cplt-sandboxen. Skriptet installerer cplt og nav-pilot med Homebrew og oppretter eller oppdaterer `~/.config/cplt/config.toml`. Velg agent med `--agent opencode`, `--agent copilot` eller `--agent pi`. Standard er opencode.
 
@@ -49,6 +52,17 @@ Repoene står i [`repos.txt`](repos.txt), ett per linje. `clone-repos.sh` kloner
 Namespace og cluster kommer fra Nais-manifestene i hvert repo. FSS betyr at appen kjører on-prem i `dev-fss` og `prod-fss`.
 
 Nytt repo: legg navnet til i `repos.txt` og kjør `./scripts/clone-repos.sh`.
+
+## Java
+
+Alle backendrepoene bruker Java 25, samme som CI. Bruk Java 25, ikke nyere: på Java 27 feiler Lombok under kompilering.
+
+```bash
+brew install openjdk@25
+export JAVA_HOME="$(brew --prefix openjdk@25)/libexec/openjdk.jdk/Contents/Home"   # i ~/.zshrc
+```
+
+`doctor.sh` sjekker at Maven bruker Java 25.
 
 ## Klone og oppdatere repoene
 
@@ -102,6 +116,7 @@ tiltak-developer/
 ├── .github/workflows/fnr-guard.yml
 ├── scripts/
 │   ├── clone-repos.sh
+│   ├── doctor.sh
 │   ├── sync-repos.sh
 │   ├── setup-harness.sh
 │   ├── lib/cplt_config.py   ← skriver cplt-konfigurasjonen for setup-harness.sh

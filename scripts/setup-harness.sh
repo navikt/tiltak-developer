@@ -179,8 +179,9 @@ detect_java_home() {
     # Foretrekk en Homebrew-installert JDK — disse ligger under /opt/homebrew/
     # og unngår cplt-sandboxens read-blokkering av ~/Library/Java/JavaVirtualMachines.
     local brew_jdk
-    # Repoene bruker Java 25 og 21. Homebrew-formelen openjdk er nyeste versjon.
-    for formula in openjdk@25 openjdk openjdk@21; do
+    # Repoene bruker Java 25. Formelen openjdk er nyeste versjon, som Lombok
+    # ikke støtter, så den brukes ikke.
+    for formula in openjdk@25; do
         if brew_jdk="$(brew --prefix "$formula" 2>/dev/null)" && [[ -d "$brew_jdk" ]]; then
             echo "$brew_jdk"
             return
