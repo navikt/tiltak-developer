@@ -2,10 +2,14 @@
 # Henter nye endringer i tiltak-developer og repoene i repos.txt.
 #
 # Bruk:
-#   ./scripts/sync-repos.sh
+#   ./scripts/sync-repos.sh                    # bytter aldri branch
+#   ./scripts/sync-repos.sh --default-branch   # bytter repoene i repos/ til main/master først
 #
-# Repoene ligger i repos/<repo>. Skriptet bytter aldri branch og bruker kun
-# fetch og fast-forward-pull når det oppdaterer repoer.
+# Repoene ligger i repos/<repo>. Skriptet bruker kun fetch og
+# fast-forward-pull når det oppdaterer repoer. Med --default-branch bytter det
+# til standardbranchen i repoer uten endringer i sporede filer. Andre brancher
+# og commits på dem blir liggende urørt. tiltak-developer bytter aldri branch,
+# fordi skriptet selv ligger der.
 # Kontroll av hooks og MCP kan legges til senere.
 
 set -o pipefail
@@ -18,16 +22,23 @@ unchanged=()
 skipped=()
 failed=()
 seen_paths=()
+switched=()
+switch_default=false
 
 if [[ ! -f "$list" ]]; then
   printf 'Fant ikke %s\n' "$list" >&2
   exit 1
 fi
 
-if (($# > 0)); then
-  printf 'Ukjent argument: %s. Bruk: %s\n' "$1" "$0" >&2
-  exit 2
-fi
+for arg in "$@"; do
+  case "$arg" in
+    --default-branch) switch_default=true ;;
+    *)
+      printf 'Ukjent argument: %s. Bruk: %s [--default-branch]\n' "$arg" "$0" >&2
+      exit 2
+      ;;
+  esac
+done
 
 contains() {
   local needle="$1" item
@@ -51,7 +62,7 @@ fail_repo() {
 }
 
 sync_repo() {
-  local repo_path="$1" label="$2" remotes status default_branch current_branch upstream before after remote origin_found
+  local repo_path="$1" label="$2" may_switch="${3:-false}" remotes status default_branch current_branch upstream before after remote origin_found
   printf '== %s ==\n' "$label"
 
   if [[ ! -d "$repo_path" ]]; then
@@ -112,6 +123,16 @@ sync_repo() {
   fi
 
   current_branch="$(git -C "$repo_path" symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+  if [[ "$may_switch" == true && "$current_branch" != "$default_branch" ]]; then
+    # git switch nekter hvis usporede filer ville blitt overskrevet.
+    if ! git -C "$repo_path" switch --quiet "$default_branch"; then
+      fail_repo "$label" "kunne ikke bytte til $default_branch"
+      return 0
+    fi
+    switched+=("$label (fra ${current_branch:-frakoblet HEAD} til $default_branch)")
+    printf 'Byttet %s fra %s til %s\n' "$label" "${current_branch:-frakoblet HEAD}" "$default_branch"
+    current_branch="$default_branch"
+  fi
   if [[ -z "$current_branch" ]]; then
     skip_repo "$label" 'HEAD er frakoblet'
     return 0
@@ -184,9 +205,12 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     continue
   fi
   seen_paths+=("$repo_path")
-  sync_repo "$repo_path" "repos/$line"
+  sync_repo "$repo_path" "repos/$line" "$switch_default"
 done <"$list"
 
+if [[ "$switch_default" == true ]]; then
+  print_group 'Byttet branch' "${switched[@]}"
+fi
 print_group 'Oppdatert' "${updated[@]}"
 print_group 'Uendret' "${unchanged[@]}"
 print_group 'Hoppet over' "${skipped[@]}"

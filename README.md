@@ -103,11 +103,12 @@ export JAVA_HOME="$(brew --prefix openjdk@25)/libexec/openjdk.jdk/Contents/Home"
 ./scripts/clone-repos.sh                # klon nye repoer og oppdater eksisterende
 ./scripts/clone-repos.sh --no-install   # uten frontend-avhengigheter
 ./scripts/sync-repos.sh                 # oppdater tiltak-developer og alle repoer i repos/
+./scripts/sync-repos.sh --default-branch  # bytt repoene i repos/ til main/master først
 ./scripts/status-repos.sh               # branch og endrede filer i alle repoene
 ./scripts/status-repos.sh --changed     # bare repoer med endringer eller annen branch
 ```
 
-Begge skriptene oppdaterer med `git pull --ff-only`. De hopper over repoer med ucommittede endringer i sporede filer, så lokalt arbeid blir ikke overskrevet. `sync-repos.sh` bytter aldri branch, og hopper over repoer som ikke står på standardbranchen.
+Begge skriptene oppdaterer med `git pull --ff-only`. De hopper over repoer med ucommittede endringer i sporede filer, så lokalt arbeid blir ikke overskrevet. `sync-repos.sh` bytter ikke branch som standard, og hopper over repoer som ikke står på standardbranchen. Med `--default-branch` bytter det repoene i `repos/` til `main` eller `master` før oppdateringen. Andre brancher og commits på dem blir liggende. Repoer med endringer i sporede filer hoppes over, og `tiltak-developer` bytter aldri branch.
 
 `clone-repos.sh` installerer frontend-avhengigheter med `pnpm install --frozen-lockfile` i repoer som har `pnpm-lock.yaml`. Repoer uten `pnpm-lock.yaml` hoppes over. Teamet bruker pnpm, ikke npm eller yarn.
 
