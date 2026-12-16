@@ -7,5 +7,17 @@ node_modules/
 # macOS-metadata.
 .DS_Store
 
+# Innstillinger for IntelliJ og VS Code er personlige.
+.idea/
+*.iml
+.vscode/
+
+# Lokale agentinnstillinger. Felles agentoppsett kan committes.
+.claude/settings.local.json
+
+# Lokale miljøvariabler kan inneholde hemmeligheter.
+.env
+.env.*
+
 # Eksport fra fnr-guard kan inneholde personopplysninger.
 /fnr-funn*.txt
