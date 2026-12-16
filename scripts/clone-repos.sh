@@ -59,8 +59,54 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   REPOS+=("$line")
 done <"$LIST"
 
+# Git skal feile med en gang i stedet for å vente på brukernavn og passord.
+export GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never
+
+# Interne repoer krever at git er logget inn på GitHub i terminalen.
+# Sjekken leser HEAD i et internt repo med samme innlogging som git clone og
+# git pull bruker. Skriptet ser aldri tokenet. Bytt AUTH_CHECK_REPO hvis
+# tiltak-kafka blir offentlig eller slettet.
+AUTH_CHECK_REPO="${AUTH_CHECK_REPO:-tiltak-kafka}"
+
+print_auth_help() {
+  echo -e "  Interne repoer krever at git er logget inn på GitHub i terminalen."
+  echo -e "  Innlogging i IntelliJ, VS Code eller GitHub Desktop gjelder ikke her. Kjør:"
+  echo -e "    gh auth login       # velg GitHub.com og HTTPS"
+  echo -e "    gh auth setup-git   # lar git bruke gh-innloggingen"
+  echo -e "  Kjør deretter ./scripts/clone-repos.sh på nytt."
+}
+
+if ! auth_error="$(git ls-remote --quiet "https://github.com/$GITHUB_ORG/$AUTH_CHECK_REPO.git" HEAD 2>&1 >/dev/null </dev/null)"; then
+  echo -e "${RED}✗${NC} Git får ikke lest $GITHUB_ORG/$AUTH_CHECK_REPO. Ingen repoer er klonet eller oppdatert."
+  echo -e "  Git svarte: ${auth_error:-ingen feilmelding}"
+  print_auth_help
+  exit 1
+fi
+
 echo "📁 Kloner tiltak-repoer til: $REPOS_DIR"
 echo ""
+
+# Frontendrepoene henter @navikt-pakker fra GitHub Packages, som krever et
+# token med read:packages i ~/.npmrc. Mangler det, kloner vi likevel, men
+# hopper over pnpm install. Skriptet leser aldri tokenet.
+print_packages_help() {
+  echo -e "  @navikt-pakkene ligger i GitHub Packages og krever et token med read:packages."
+  echo -e "    1. Lag et PAT med read:packages: https://github.com/settings/tokens"
+  echo -e "    2. pnpm login --registry=https://npm.pkg.github.com   # PAT som passord"
+  echo -e "  Kjør deretter ./scripts/clone-repos.sh på nytt."
+}
+
+packages_auth_ok=true
+if [[ "$install_dependencies" == true ]] && command -v pnpm >/dev/null 2>&1; then
+  # Kjøres fra / så pnpm ikke bytter til versjonen i packageManager.
+  if ! (cd / && pnpm view @navikt/ds-react version --registry=https://npm.pkg.github.com >/dev/null 2>&1 </dev/null); then
+    packages_auth_ok=false
+    install_dependencies=false
+    echo -e "${YELLOW}⚠${NC}  Får ikke lest @navikt-pakker fra GitHub Packages. Kloner, men installerer ikke frontend-avhengigheter."
+    print_packages_help
+    echo ""
+  fi
+fi
 
 install_frontend() {
   local repo_name="$1" repo_path="$2"
@@ -131,13 +177,21 @@ for i in "${!pids[@]}"; do
 done
 
 echo ""
+# Hookene installeres også når noen repoer feilet, så klonede repoer ikke står
+# uten fnr-guard.
+if ! "$SCRIPT_DIR/install-git-hooks.sh"; then
+  echo -e "${YELLOW}⚠${NC}  Kunne ikke installere fnr-guard. Kjør ./scripts/install-git-hooks.sh på nytt"
+fi
+
 if [[ "$failed" -gt 0 ]]; then
   echo -e "${RED}✗${NC} Ferdig med $failed feil"
   exit 1
 fi
 
-if ! "$SCRIPT_DIR/install-git-hooks.sh"; then
-  echo -e "${YELLOW}⚠${NC}  Kunne ikke installere fnr-guard. Kjør ./scripts/install-git-hooks.sh på nytt"
+if [[ "$packages_auth_ok" == false ]]; then
+  echo -e "${YELLOW}⚠${NC}  Repoene er klonet, men frontend-avhengighetene er ikke installert."
+  print_packages_help
+  exit 1
 fi
 
 echo "✅ Ferdig!"

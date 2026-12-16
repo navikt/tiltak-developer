@@ -8,7 +8,13 @@ Repoet bygger på [navikt/watson-developer](https://github.com/navikt/watson-dev
 
 ## Kom i gang
 
+Logg inn på GitHub i terminalen først. `clone-repos.sh` stopper hvis git mangler innlogging, og hopper over `pnpm install` hvis pnpm ikke får lest `@navikt`-pakkene. Se [Innlogging](#innlogging).
+
 ```bash
+gh auth login                                          # velg GitHub.com og HTTPS
+gh auth setup-git                                      # lar git bruke gh-innloggingen
+pnpm login --registry=https://npm.pkg.github.com       # PAT med read:packages som passord
+
 git clone https://github.com/navikt/tiltak-developer.git
 cd tiltak-developer
 ./scripts/setup-harness.sh     # cplt-sandbox, nav-pilot og agent
@@ -23,6 +29,33 @@ Kjør `setup-harness.sh` i en vanlig terminal, utenfor cplt-sandboxen. Skriptet 
 `~/.config/cplt/config.toml` er felles for alle prosjektene du kjører cplt i. Skriptet setter innstillingene under `[sandbox]` hver gang det kjøres, også om du har endret dem selv. `allow_env_files = false` gjelder derfor alle prosjektene dine, ikke bare `tiltak-developer`. Skriptet tar backup av filen før det endrer den.
 
 Sandboxen får ikke lese `.env`-filer eller `~/.kube/config`. Den får heller ingen ekstra tilgang for Maven. Repoene henter interne pakker fra Navs speil av GitHub Packages, som ikke krever token, så `~/.m2/settings.xml` trengs ikke.
+
+### Innlogging
+
+Fem av repoene er interne, så git må være logget inn på GitHub i terminalen. `gh auth login` og `gh auth setup-git` ordner dette. `clone-repos.sh` sjekker innloggingen før det kloner, og stopper uten å klone eller oppdatere noe hvis den mangler.
+
+Frontendrepoene henter `@navikt`-pakker fra GitHub Packages, som krever et token med `read:packages`. Lag et [PAT](https://github.com/settings/tokens) med `read:packages`, og bruk det som passord i `pnpm login --registry=https://npm.pkg.github.com`. Mangler tokenet, kloner `clone-repos.sh` repoene, men installerer ikke frontend-avhengighetene og avslutter med feil.
+
+## Agent i VS Code, IntelliJ eller Copilot-appen
+
+Du kan bruke Copilot i VS Code, IntelliJ eller [Copilot-appen](https://docs.github.com/en/copilot/concepts/copilot-surfaces/github-copilot-app) i stedet for en agent i terminalen. Da trenger du ikke `setup-harness.sh`, og `doctor.sh` kan melde at cplt og nav-pilot mangler.
+
+Dette gjelder alle tre:
+
+- Åpne rotmappa `tiltak-developer`, ikke ett enkelt repo. Copilot leser `AGENTS.md` i rota av prosjektet.
+- fnr-guard-hookene ligger i Git og stopper fødselsnumre uansett hvilken agent eller editor som committer.
+- Hvert repo i `repos/` er et eget Git-repo. Velg riktig repo før du committer.
+
+### VS Code og IntelliJ
+
+- Repoene i `repos/` har egne instruksjoner. Slå på nestede `AGENTS.md`-filer: `chat.useNestedAgentsMdFiles` i VS Code, og **Settings → GitHub Copilot → Customizations** i IntelliJ.
+- Agenten kjører uten sandbox. Den har samme tilgang som deg, også til `.env`-filer, `~/.kube/config` og SSH-nøkler, og kan pushe. Les kommandoene før du godkjenner dem, og ikke slå på automatisk godkjenning av terminalkommandoer.
+
+### Copilot-appen
+
+- Velg en sesjon på denne maskinen, ikke **Cloud**. En cloud-sesjon har ikke `repos/`.
+- Appen lager en egen worktree og branch for hver sesjon. `repos/` er ignorert av Git og blir ikke med i en worktree av `tiltak-developer`. Skal du endre et team-repo, legg til `repos/<repo>` som eget repository i appen og start sesjonen der.
+- Sandboxen er slått av som standard. Slå den på under **Settings → Repositories → (repoet) → Sandbox → Sandbox new sessions**, og legg `~/.kube` under **Denied**. Sandboxen gir fortsatt tilgang til innloggingen din for git og `gh`, så agenten kan pushe og lage PR-er.
 
 ## Repoer
 
