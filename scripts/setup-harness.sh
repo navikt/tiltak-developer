@@ -104,13 +104,19 @@ fi
 
 # ─── Detekter node version manager ──────────────────────────────────────────
 
-detect_node_path() {
-    # n (tj/n) — installerer til $N_PREFIX eller ~/n
-    if [[ -d "${N_PREFIX:-$HOME/n}" ]]; then
-        echo "${N_PREFIX:-$HOME/n}"
-        return
+# n (tj/n) installerer node til $N_PREFIX/bin, og standardprefikset er /usr/local.
+detect_n_prefix() {
+    if ! command -v n &>/dev/null && [[ -z "${N_PREFIX:-}" ]]; then
+        return 1
     fi
+    local prefix="${N_PREFIX:-/usr/local}"
+    if [[ ! -x "$prefix/bin/node" ]]; then
+        return 1
+    fi
+    echo "$prefix"
+}
 
+detect_node_path() {
     # fnm
     if [[ -d "$HOME/Library/Application Support/fnm" ]]; then
         echo "$HOME/Library/Application Support/fnm"
@@ -148,7 +154,17 @@ echo -e "${BOLD}Node version manager:${NC}"
 NODE_PATH=""
 BREW_PREFIX="$(brew --prefix)"
 NODE_BIN="$(command -v node || true)"
-if NODE_PATH=$(detect_node_path); then
+if N_PREFIX_PATH=$(detect_n_prefix); then
+    if [[ "$N_PREFIX_PATH" == "/usr/local" ]]; then
+        # Sandboxen kan allerede lese /usr/local, så standardoppsettet til n
+        # trenger ingen ekstra read-path.
+        NODE_PATH=""
+        ok "n-node ($N_PREFIX_PATH/bin/node), trenger ingen ekstra tilgang"
+    else
+        NODE_PATH="$N_PREFIX_PATH"
+        ok "Detektert n: $NODE_PATH"
+    fi
+elif NODE_PATH=$(detect_node_path); then
     ok "Detektert: $NODE_PATH"
 elif [[ -n "$NODE_BIN" && "$NODE_BIN" == "$BREW_PREFIX/"* ]]; then
     # Homebrew-node ligger under Homebrew-prefikset, som sandboxen allerede kan
@@ -158,7 +174,7 @@ elif [[ -n "$NODE_BIN" && "$NODE_BIN" == "$BREW_PREFIX/"* ]]; then
 else
     echo ""
     info "Kunne ikke detektere node version manager automatisk."
-    info "Vanlige stier: ~/n (n), ~/.nvm (nvm), ~/.volta (volta), ~/.local/share/fnm (fnm). Node fra Homebrew trenger ingen sti."
+    info "Vanlige stier: \$N_PREFIX (n), ~/.nvm (nvm), ~/.volta (volta), ~/.local/share/fnm (fnm). Node fra Homebrew trenger ingen sti."
     echo ""
     read -rp "  Sti til din node version manager (eller trykk Enter for å hoppe over): " NODE_PATH
     if [[ -z "$NODE_PATH" ]]; then
