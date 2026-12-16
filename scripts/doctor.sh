@@ -116,7 +116,7 @@ check_java() {
 }
 
 check_node() {
-  check_cmd node "brew install node" || return
+  check_cmd node "brew install node@26" || return
   local version
   version="$(node --version | grep -oE '[0-9]+' | head -1)"
   if ((version < NODE_MIN)); then
@@ -188,11 +188,11 @@ fi
 
 echo ""
 echo -e "${BOLD}Docker:${NC}"
-if check_cmd docker "brew install --cask docker"; then
+if check_cmd docker "brew install colima docker docker-compose"; then
   if docker info &>/dev/null; then
     ok "Docker kjører"
   else
-    warn "Docker kjører ikke. Start Docker Desktop før du bruker docker compose i repoene"
+    warn "Docker kjører ikke. Start Colima med colima start før du bruker docker compose i repoene"
   fi
 fi
 

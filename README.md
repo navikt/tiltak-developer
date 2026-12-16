@@ -8,15 +8,30 @@ Repoet bygger på [navikt/watson-developer](https://github.com/navikt/watson-dev
 
 ## Kom i gang
 
-Logg inn på GitHub i terminalen først. `clone-repos.sh` stopper hvis git mangler innlogging, og hopper over `pnpm install` hvis pnpm ikke får lest `@navikt`-pakkene. Se [Innlogging](#innlogging).
+På en ny Mac installerer `bootstrap.sh` det du trenger, logger deg inn på GitHub og kjører de andre skriptene. Kjør det i en vanlig terminal, ikke i cplt-sandboxen.
+
+```bash
+xcode-select --install         # git, hvis du ikke har det
+git clone https://github.com/navikt/tiltak-developer.git
+cd tiltak-developer
+./scripts/bootstrap.sh         # eller --agent copilot, --dry-run for å se hva det gjør
+```
+
+`bootstrap.sh` gjør dette, og hopper over det som allerede er på plass:
+
+1. Installerer Homebrew og `git`, `gh`, `openjdk@25`, `maven`, `node@26`, `pnpm`, `python@3.12`, Colima med `docker` og agenten du velger.
+2. Skriver `JAVA_HOME`, `PATH` og `DOCKER_HOST` i en egen blokk i `~/.zshrc`, og setter opp `docker compose`.
+3. Spør om IntelliJ IDEA, VS Code, Copilot-appen, naisdevice, nais-cli og kubectl.
+4. Logger inn med `gh` og `pnpm`. Se [Innlogging](#innlogging).
+5. Kjører `setup-harness.sh`, `clone-repos.sh` og `doctor.sh`.
+
+Har du verktøyene fra før, kan du kjøre skriptene hver for seg:
 
 ```bash
 gh auth login                                          # velg GitHub.com og HTTPS
 gh auth setup-git                                      # lar git bruke gh-innloggingen
 pnpm login --registry=https://npm.pkg.github.com       # PAT med read:packages som passord
 
-git clone https://github.com/navikt/tiltak-developer.git
-cd tiltak-developer
 ./scripts/setup-harness.sh     # cplt-sandbox, nav-pilot og agent
 ./scripts/clone-repos.sh       # kloner repoene til repos/
 ./scripts/doctor.sh            # sjekker verktøy og versjoner
@@ -151,6 +166,7 @@ tiltak-developer/
 ├── .fnr-guard.json
 ├── .github/workflows/fnr-guard.yml
 ├── scripts/
+│   ├── bootstrap.sh     ← setter opp en ny Mac og kjører de andre skriptene
 │   ├── clone-repos.sh
 │   ├── doctor.sh
 │   ├── sync-repos.sh
