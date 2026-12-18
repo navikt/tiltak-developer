@@ -1,0 +1,9 @@
+# kind-cluster for lokal kjøring av avtale og refusjon.
+# Ingen extraPortMappings: alt nås med kubectl port-forward mot 127.0.0.1.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: tiltak
+networking:
+  apiServerAddress: "127.0.0.1"
+nodes:
+  - role: control-plane

@@ -1,0 +1,63 @@
+{
+  "mappings": [
+    {
+      "request": {
+        "method": "GET",
+        "urlPath": "/ssr"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "headAssets": "<meta name=\"dekorator\" content=\"kind-mock\" />",
+          "header": "<header id=\"decorator-header\" style=\"display:flex;justify-content:space-between;align-items:center;padding:0.75rem 1rem;background:#e6f0ff;font-family:sans-serif\"><span>Dekoratør (mock i kind) · <a href=\"http://localhost:8000\">Startside</a></span><a href=\"/oauth2/logout\" style=\"padding:0.4rem 0.9rem;border:1px solid #0067c5;border-radius:6px;color:#0067c5;text-decoration:none\">Logg ut</a></header>",
+          "footer": "<footer id=\"decorator-footer\" style=\"padding:1rem;background:#e6f0ff;font-family:sans-serif\">Dekoratør (mock i kind)</footer>",
+          "scripts": "<!-- ingen scripts fra dekoratøren i kind -->",
+          "versionId": "kind-mock"
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/csp"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "default-src": [
+            "'self'"
+          ],
+          "style-src": [
+            "'self'",
+            "'unsafe-inline'"
+          ],
+          "img-src": [
+            "'self'",
+            "data:"
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "urlPath": "/api/version"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "latestVersion": "kind-mock"
+        }
+      }
+    }
+  ]
+}

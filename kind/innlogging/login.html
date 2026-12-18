@@ -1,0 +1,110 @@
+<!doctype html>
+<!-- Innloggingsside for mock-oauth2-server i kind. Lastes via loginPagePath i JSON_CONFIG.
+     Skjemaet poster username og claims tilbake til samme adresse, slik mocken forventer.
+     Alle identiteter er syntetiske. -->
+<html lang="nb">
+<head>
+    <meta charset="utf-8" />
+    <title>Logg inn i kind</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #23262a; }
+        h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+        .ingress { color: #49515e; margin-top: 0; }
+        .bruker { display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; margin: 0.5rem 0;
+                  border: 1px solid #0067c5; border-radius: 6px; background: #fff; cursor: pointer; font-size: 1rem; }
+        .bruker:hover { background: #e6f0ff; }
+        .bruker small { display: block; color: #49515e; margin-top: 0.25rem; }
+        .advarsel { border-color: #c30000; }
+        details { margin-top: 2rem; }
+        label { display: block; margin-top: 0.75rem; font-weight: 600; }
+        input, textarea { width: 100%; box-sizing: border-box; font-family: monospace; padding: 0.5rem; }
+        .skjult { display: none; }
+    </style>
+</head>
+<body>
+<h1>Logg inn i kind</h1>
+<p class="ingress">Du logger inn i <strong id="app">ukjent app</strong> (<span id="issuer"></span>). Velg en testbruker.
+    Etter innloggingen kommer du tilbake til denne appen. Alle identiteter er syntetiske.</p>
+<p class="ingress">Vil du logge inn i en annen app eller som en annen bruker? Logg ut og åpne den appen, og logg inn derfra.</p>
+
+<div id="idporten" class="skjult">
+    <button class="bruker" data-klient="tiltak-refusjon-arbeidsgiver" data-username="arbeidsgiver"
+            data-claims='{"pid": "15000000000", "acr": "idporten-loa-high", "locale": "nb"}'> <!-- fnr-guard-ignore: syntetisk testbruker -->
+        Arbeidsgiver
+        <small> Har tilgang til organisasjonene i Altinn-mocken.</small>
+    </button>
+    <button class="bruker" data-klient="tiltaksgjennomforing-ekstern" data-username="innbygger-avtale"
+            data-claims='{"pid": "23090170716", "acr": "idporten-loa-high", "locale": "nb"}'> <!-- fnr-guard-ignore: syntetisk testbruker -->
+        Testbruker i avtaleløsningen
+        <small>Gjelder deltaker, arbeidsgiver og mentor. Rollen velger du i avtaleløsningen før du logger inn. Samme syntetiske testbruker som labs.</small>
+    </button>
+    <button class="bruker advarsel" data-klient="*" data-username="for-lavt-niva"
+            data-claims='{"pid": "15000000000", "acr": "idporten-loa-substantial", "locale": "nb"}'> <!-- fnr-guard-ignore: syntetisk testbruker -->
+        Arbeidsgiver med for lavt sikkerhetsnivå
+        <small>Skal avvises av Wonderwall (krever idporten-loa-high).</small>
+    </button>
+</div>
+
+<div id="azuread" class="skjult">
+    <button class="bruker" data-klient="tiltaksgjennomforing-intern" data-username="Z123456"
+            data-claims='{"NAVident": "Z123456", "oid": "00000000-0000-0000-0000-000000000001", "name": "Vera Veileder", "preferred_username": "vera.veileder@nav.no", "groups": []}'>
+        Veileder (Z123456)
+        <small>Avtaleløsningen. Nav-ansatt uten beslutterrolle.</small>
+    </button>
+    <button class="bruker" data-klient="tiltaksgjennomforing-intern" data-username="B123456"
+            data-claims='{"NAVident": "B123456", "oid": "00000000-0000-0000-0000-000000000002", "name": "Berit Beslutter", "preferred_username": "berit.beslutter@nav.no", "groups": ["1a1d2745-952f-4a0f-839f-9530145b1d4a"]}'>
+        Beslutter (B123456)
+        <small>Godkjenner tilskuddsperioder. Har beslutter-gruppen.</small>
+    </button>
+    <button class="bruker" data-klient="tiltak-refusjon-saksbehandler" data-username="X123456"
+            data-claims='{"NAVident": "X123456", "oid": "00000000-0000-0000-0000-000000000003", "name": "Sara Saksbehandler", "preferred_username": "sara.saksbehandler@nav.no", "groups": ["1a1d2745-952f-4a0f-839f-9530145b1d4a"]}'>
+        Saksbehandler (X123456)
+        <small>Refusjonsløsningen. Har beslutter-gruppen, som trengs for korreksjoner.</small>
+    </button>
+</div>
+
+<details>
+    <summary>Egen bruker</summary>
+    <form method="post" id="skjema">
+        <label for="username">Brukernavn (sub)</label>
+        <input id="username" name="username" required />
+        <label for="claims">Claims (JSON)</label>
+        <textarea id="claims" name="claims" rows="8">{}</textarea>
+        <p><button type="submit">Logg inn</button></p>
+    </form>
+</details>
+
+<script>
+    // Viser brukerne for innloggingen som er i bruk: /idporten/authorize eller /azuread/authorize.
+    const issuer = window.location.pathname.split('/')[1];
+    document.getElementById('issuer').textContent = issuer;
+    const gruppe = document.getElementById(issuer);
+    if (gruppe) gruppe.classList.remove('skjult');
+
+    // Mocken sender alltid brukeren tilbake til appen som startet innloggingen (client_id).
+    // Vis derfor bare brukerne for den appen.
+    const appnavn = {
+        'tiltak-refusjon-arbeidsgiver': 'refusjonsløsningen for arbeidsgiver',
+        'tiltak-refusjon-saksbehandler': 'refusjonsløsningen for saksbehandler',
+        'tiltaksgjennomforing-ekstern': 'avtaleløsningen for deltaker, arbeidsgiver og mentor',
+        'tiltaksgjennomforing-intern': 'avtaleløsningen for veileder og beslutter',
+    };
+    const klient = new URLSearchParams(window.location.search).get('client_id');
+    document.getElementById('app').textContent = appnavn[klient] || klient || 'ukjent app';
+    if (appnavn[klient]) {
+        document.querySelectorAll('.bruker').forEach((knapp) => {
+            if (knapp.dataset.klient !== klient && knapp.dataset.klient !== '*') knapp.classList.add('skjult');
+        });
+    }
+
+    const skjema = document.getElementById('skjema');
+    document.querySelectorAll('.bruker').forEach((knapp) => {
+        knapp.addEventListener('click', () => {
+            skjema.username.value = knapp.dataset.username;
+            skjema.claims.value = knapp.dataset.claims;
+            skjema.submit();
+        });
+    });
+</script>
+</body>
+</html>

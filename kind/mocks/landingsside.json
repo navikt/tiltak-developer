@@ -1,0 +1,32 @@
+{
+  "mappings": [
+    {
+      "request": { "method": "GET", "urlPath": "/" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+        "bodyFileName": "landingsside/index.html"
+      }
+    },
+    {
+      "priority": 1,
+      "request": { "method": "GET", "urlPathPattern": "/status/tiltaksgjennomforing-ekstern/.*" },
+      "response": { "proxyBaseUrl": "http://tiltaksgjennomforing-ekstern:3000", "proxyUrlPrefixToRemove": "/status/tiltaksgjennomforing-ekstern" }
+    },
+    {
+      "priority": 1,
+      "request": { "method": "GET", "urlPathPattern": "/status/tiltaksgjennomforing-intern/.*" },
+      "response": { "proxyBaseUrl": "http://tiltaksgjennomforing-intern:3010", "proxyUrlPrefixToRemove": "/status/tiltaksgjennomforing-intern" }
+    },
+    {
+      "priority": 1,
+      "request": { "method": "GET", "urlPathPattern": "/status/tiltak-refusjon-arbeidsgiver/.*" },
+      "response": { "proxyBaseUrl": "http://tiltak-refusjon-arbeidsgiver:3001", "proxyUrlPrefixToRemove": "/status/tiltak-refusjon-arbeidsgiver" }
+    },
+    {
+      "priority": 1,
+      "request": { "method": "GET", "urlPathPattern": "/status/tiltak-refusjon-saksbehandler/.*" },
+      "response": { "proxyBaseUrl": "http://tiltak-refusjon-saksbehandler:3002", "proxyUrlPrefixToRemove": "/status/tiltak-refusjon-saksbehandler" }
+    }
+  ]
+}

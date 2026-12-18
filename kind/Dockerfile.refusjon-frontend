@@ -1,0 +1,11 @@
+# Image for en frontend med Express-server. Byggkonteksten lages av scripts/kind-up.sh:
+#   server/  serveren med node_modules (fra <app>/server/dist)
+#   build/   klientkoden (fra <app>/dist)
+FROM node:26-slim
+WORKDIR /app
+COPY server/ /app/
+COPY --chown=node:node build/ /build/
+ENV TZ="Europe/Oslo"
+USER node
+EXPOSE 3000
+CMD ["node", "index.cjs"]

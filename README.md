@@ -101,6 +101,8 @@ Namespace og cluster kommer fra Nais-manifestene i hvert repo. FSS betyr at appe
 
 Nytt repo: legg navnet til i `repos.txt` og kjør `./scripts/clone-repos.sh`.
 
+Et lokalt kind-cluster med avtale- og refusjonsløsningen er beskrevet i [docs/lokal-kind.md](docs/lokal-kind.md).
+
 ## Java
 
 Alle backendrepoene bruker Java 25, samme som CI. Bruk Java 25, ikke nyere: på Java 27 feiler Lombok under kompilering.
@@ -172,9 +174,16 @@ tiltak-developer/
 │   ├── sync-repos.sh
 │   ├── status-repos.sh
 │   ├── setup-harness.sh
+│   ├── kind-up.sh       ← lokalt kind-cluster, se docs/lokal-kind.md
+│   ├── kind-port-forward.sh
+│   ├── kind-browser.sh
+│   ├── kind-watch.sh
+│   ├── kind-verify.sh
+│   ├── kind-down.sh
 │   ├── lib/cplt_config.py   ← skriver cplt-konfigurasjonen for setup-harness.sh
 │   ├── install-git-hooks.sh
 │   └── eksporter-funn.mjs
+├── kind/                 ← manifester og konfigurasjon for kind-clusteret
 └── repos/                ← klonede repoer, ignorert av Git
 ```
 
@@ -183,5 +192,6 @@ tiltak-developer/
 | Ressurs | Lenke |
 |---|---|
 | GitHub-team | [navikt/team-tiltak](https://github.com/orgs/navikt/teams/team-tiltak) |
+| Kunnskapsbase | [navikt/team-tiltak-kunnskapsbase](https://github.com/navikt/team-tiltak-kunnskapsbase/wiki) |
 | Slack | [#arbeidsgiver-tiltak](https://nav-it.slack.com/archives/CCM9QUY3U) |
 | Nais console | [console.nav.cloud.nais.io](https://console.nav.cloud.nais.io) |

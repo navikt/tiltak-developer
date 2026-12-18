@@ -1,0 +1,22 @@
+# Overstyrer lokalprofilen i tiltak-refusjon-api når appen kjører i kind.
+# Lastes via SPRING_CONFIG_ADDITIONAL_LOCATION, så ingen filer i apprepoet endres.
+spring:
+  kafka:
+    bootstrap-servers: kafka:9092
+
+no.nav.security.jwt:
+  issuer:
+    # Tokens fra TokenX-vekslingen i frontendens Texas (mock-oauth2-server).
+    tokenx:
+      discoveryurl: http://mock-oauth2-server:8080/tokenx/.well-known/openid-configuration
+      accepted_audience: tiltak-refusjon-api
+    # On-behalf-of-tokens fra saksbehandlerappen (mock-oauth2-server).
+    aad:
+      discoveryurl: http://mock-oauth2-server:8080/azuread/.well-known/openid-configuration
+      accepted_audience: api://kind.arbeidsgiver.tiltak-refusjon-api/.default
+
+tiltak-refusjon:
+  kafka:
+    enabled: true
+    # /fake-kafka skal ikke finnes. Refusjoner skal bare lages fra Kafka.
+    fake: false

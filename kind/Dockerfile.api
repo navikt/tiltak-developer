@@ -1,0 +1,14 @@
+# Image for et Spring Boot-API som kjører den lokale oppstartsklassen fra testkoden.
+# Byggkonteksten er target/ i apprepoet. scripts/kind-up.sh lager den.
+# JDK, ikke JRE: testdataene i avtale-API-et bruker Mockito, som trenger jdk.attach.
+FROM eclipse-temurin:25-jdk
+ARG JAR
+ARG MAIN_CLASS
+ENV MAIN_CLASS=${MAIN_CLASS}
+COPY ${JAR} /app/app.jar
+COPY test-classes /app/test-classes
+COPY kind-libs /app/libs
+RUN useradd --uid 10001 --no-create-home app
+USER 10001
+WORKDIR /app
+ENTRYPOINT ["sh", "-c", "exec java -XX:+EnableDynamicAgentLoading -Dloader.path=/app/test-classes,/app/libs -Dloader.main=${MAIN_CLASS} -cp /app/app.jar org.springframework.boot.loader.launch.PropertiesLauncher"]

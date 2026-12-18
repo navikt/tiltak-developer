@@ -1,0 +1,152 @@
+<!doctype html>
+<!-- Landingsside for det lokale kind-clusteret. Serveres av eksterne-mocks (WireMock) og åpnes av
+     scripts/kind-browser.sh på http://localhost:8000. Alle identiteter er syntetiske. -->
+<html lang="nb">
+<head>
+    <meta charset="utf-8" />
+    <title>Team Tiltak i kind</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; color: #23262a; }
+        h1 { font-size: 1.75rem; margin-bottom: 0.25rem; }
+        .ingress { color: #49515e; margin-top: 0; }
+        .apper { display: grid; grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .app { border: 1px solid #cbcfd5; border-radius: 8px; padding: 1rem 1.25rem; display: flex; flex-direction: column; }
+        /* Knappene står nederst i boksen, også når boksene i samme rad har ulik mengde tekst. */
+        .app .handlinger { margin-top: auto; padding-top: 0.5rem; }
+        .app h2 { font-size: 1.15rem; margin: 0 0 0.25rem; }
+        .status { font-size: 0.85rem; font-weight: 600; }
+        .status.oppe { color: #06893a; }
+        .status.nede { color: #c30000; }
+        .status.ukjent { color: #49515e; }
+        dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.75rem; margin: 0.75rem 0; }
+        dt { font-weight: 600; }
+        dd { margin: 0; }
+        .handlinger a { display: inline-block; margin-right: 0.75rem; padding: 0.4rem 0.9rem; border-radius: 6px; text-decoration: none; }
+        .apne { background: #0067c5; color: #fff; }
+        .logg-ut { border: 1px solid #0067c5; color: #0067c5; }
+        .app.nede .handlinger { opacity: 0.4; pointer-events: none; }
+        .innlogging { display: block; font-size: 0.85rem; margin-top: 0.25rem; }
+        .innlogging.inne { color: #06893a; }
+        .innlogging.ute { color: #49515e; }
+        .skjult { display: none !important; }
+        .merknad { background: #fff5e6; border-left: 4px solid #c77300; padding: 0.75rem 1rem; margin-top: 2rem; }
+        code { background: #f1f1f1; padding: 0 0.25rem; border-radius: 3px; }
+    </style>
+</head>
+<body>
+<h1>Team Tiltak i kind</h1>
+<p class="ingress">Lokalt cluster med syntetiske testdata. Velg en app og logg inn.</p>
+
+<div class="apper">
+    <section class="app" data-app="tiltaksgjennomforing-ekstern" data-sjekk="/status/tiltaksgjennomforing-ekstern/tiltaksgjennomforing/">
+        <h2>Avtaleløsningen for deltaker, arbeidsgiver og mentor</h2>
+        <span class="status ukjent">Sjekker …</span>
+        <span class="innlogging ukjent"></span>
+        <dl>
+            <dt>Innlogging</dt><dd>ID-porten</dd>
+            <dt>Roller</dt><dd>Deltaker, arbeidsgiver og mentor. Rollen velger du i appen før innloggingen.</dd>
+            <dt>Testbruker</dt><dd>«Testbruker i avtaleløsningen»</dd>
+        </dl>
+        <div class="handlinger">
+            <a class="apne" href="http://localhost:3000/tiltaksgjennomforing" target="_blank" rel="noopener">Åpne</a>
+            <a class="logg-ut skjult" href="http://localhost:3000/tiltaksgjennomforing/logout">Logg ut av denne appen</a>
+        </div>
+    </section>
+
+    <section class="app" data-app="tiltaksgjennomforing-intern" data-sjekk="/status/tiltaksgjennomforing-intern/tiltaksgjennomforing/">
+        <h2>Avtaleløsningen for veileder og beslutter</h2>
+        <span class="status ukjent">Sjekker …</span>
+        <span class="innlogging ukjent"></span>
+        <dl>
+            <dt>Innlogging</dt><dd>Entra ID</dd>
+            <dt>Roller</dt><dd>Veileder og beslutter</dd>
+            <dt>Testbrukere</dt><dd>Veileder <code>Z123456</code>, beslutter <code>B123456</code></dd>
+        </dl>
+        <div class="handlinger">
+            <a class="apne" href="http://localhost:3010/tiltaksgjennomforing" target="_blank" rel="noopener">Åpne</a>
+            <a class="logg-ut skjult" href="http://localhost:3010/tiltaksgjennomforing/logout">Logg ut av denne appen</a>
+        </div>
+    </section>
+
+    <section class="app" data-app="tiltak-refusjon-arbeidsgiver" data-sjekk="/status/tiltak-refusjon-arbeidsgiver/">
+        <h2>Refusjonsløsningen for arbeidsgiver</h2>
+        <span class="status ukjent">Sjekker …</span>
+        <span class="innlogging ukjent"></span>
+        <dl>
+            <dt>Innlogging</dt><dd>ID-porten</dd>
+            <dt>Roller</dt><dd>Arbeidsgiver</dd>
+            <dt>Testbruker</dt><dd>«Arbeidsgiver»</dd>
+        </dl>
+        <div class="handlinger">
+            <a class="apne" href="http://localhost:3001/refusjon" target="_blank" rel="noopener">Åpne</a>
+            <a class="logg-ut skjult" href="http://localhost:3001/oauth2/logout">Logg ut av denne appen</a>
+        </div>
+    </section>
+
+    <section class="app" data-app="tiltak-refusjon-saksbehandler" data-sjekk="/status/tiltak-refusjon-saksbehandler/">
+        <h2>Refusjonsløsningen for saksbehandler</h2>
+        <span class="status ukjent">Sjekker …</span>
+        <span class="innlogging ukjent"></span>
+        <dl>
+            <dt>Innlogging</dt><dd>Entra ID</dd>
+            <dt>Roller</dt><dd>Saksbehandler</dd>
+            <dt>Testbruker</dt><dd>Saksbehandler <code>X123456</code></dd>
+        </dl>
+        <div class="handlinger">
+            <a class="apne" href="http://localhost:3002" target="_blank" rel="noopener">Åpne</a>
+            <a class="logg-ut skjult" href="http://localhost:3002/oauth2/logout">Logg ut av denne appen</a>
+        </div>
+    </section>
+</div>
+
+<div class="merknad">
+    <strong>Bytte bruker eller rolle:</strong> Logg ut av appen først. De to appene i avtaleløsningen deler
+    cookien som husker rollen, så bruk ett vindu om gangen når du bytter mellom dem.
+    Statusen viser om appen kjører i clusteret. Kjører appen, men lenken ikke virker, kjør
+    <code>./scripts/kind-port-forward.sh --stopp</code> og <code>./scripts/kind-port-forward.sh</code> og last inn siden på nytt.
+</div>
+
+<script>
+    // Sjekker om appene kjører i clusteret, og om du er innlogget.
+    // eksterne-mocks videresender /status/<app>/ til appen, så nettleseren spør sin egen origin.
+    // Rett mot appene blokkerer Chrome svaret (ORB). Cookies skilles ikke på port, så nettleseren
+    // sender også sesjonscookiene til appene hit, og Wonderwall svarer på /oauth2/session.
+    const klokkeslett = (iso) => new Date(iso).toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' });
+    const valgtRolle = document.cookie.split('; ').find((c) => c.startsWith('innlogget-part='))?.split('=')[1];
+
+    document.querySelectorAll('.app').forEach(async (app) => {
+        const status = app.querySelector('.status');
+        const innlogging = app.querySelector('.innlogging');
+        const loggUt = app.querySelector('.logg-ut');
+        try {
+            const svar = await fetch(app.dataset.sjekk, { cache: 'no-store', redirect: 'manual' });
+            // redirect: 'manual' gir type opaqueredirect når appen sender videre til innlogging.
+            if (svar.type !== 'opaqueredirect' && svar.status >= 500) throw new Error(`HTTP ${svar.status}`);
+            status.textContent = 'Kjører';
+            status.className = 'status oppe';
+        } catch {
+            status.textContent = 'Kjører ikke i clusteret';
+            status.className = 'status nede';
+            app.classList.add('nede');
+            return;
+        }
+
+        try {
+            const svar = await fetch(`/status/${app.dataset.app}/oauth2/session`, { cache: 'no-store' });
+            if (!svar.ok) throw new Error(`HTTP ${svar.status}`);
+            const { session } = await svar.json();
+            let tekst = `Innlogget, sesjonen varer til kl. ${klokkeslett(session.ends_at)}`;
+            if (app.dataset.app.startsWith('tiltaksgjennomforing') && valgtRolle) {
+                tekst += `. Valgt rolle i avtaleløsningen: ${decodeURIComponent(valgtRolle).toLowerCase()}`;
+            }
+            innlogging.textContent = tekst;
+            innlogging.className = 'innlogging inne';
+            loggUt.classList.remove('skjult');
+        } catch {
+            innlogging.textContent = 'Ikke innlogget';
+            innlogging.className = 'innlogging ute';
+        }
+    });
+</script>
+</body>
+</html>

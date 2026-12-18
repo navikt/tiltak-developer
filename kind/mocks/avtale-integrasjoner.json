@@ -1,0 +1,100 @@
+{
+  "mappings": [
+    {
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/stillingstitler/?"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": [
+          {
+            "konseptId": 1,
+            "label": "Butikkmedarbeider",
+            "styrk08": 5223
+          },
+          {
+            "konseptId": 2,
+            "label": "Lagermedarbeider",
+            "styrk08": 9321
+          },
+          {
+            "konseptId": 3,
+            "label": "Kokk",
+            "styrk08": 5120
+          },
+          {
+            "konseptId": 4,
+            "label": "Renholder",
+            "styrk08": 9112
+          },
+          {
+            "konseptId": 5,
+            "label": "Barnehageassistent",
+            "styrk08": 5312
+          },
+          {
+            "konseptId": 6,
+            "label": "Snekker",
+            "styrk08": 7115
+          },
+          {
+            "konseptId": 7,
+            "label": "Kontormedarbeider",
+            "styrk08": 4110
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "urlPath": "/notifikasjon/api/graphql"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "data": {
+            "notifikasjoner": {
+              "__typename": "NotifikasjonerResultat",
+              "feilAltinn": false,
+              "feilDigiSyfo": false,
+              "notifikasjoner": []
+            },
+            "notifikasjonerSistLest": {
+              "__typename": "NotifikasjonerSistLest",
+              "tidspunkt": "2026-01-01T00:00:00Z"
+            },
+            "notifikasjonKlikketPaa": {
+              "__typename": "BrukerKlikk",
+              "id": "kind",
+              "klikketPaa": true
+            }
+          }
+        }
+      },
+      "metadata": {
+        "kommentar": "Svaret dekker spørringene til arbeidsgiver-notifikasjon-widget, samme felter som server/src/mock/notifikasjon-bruker-api.ts i tiltaksgjennomforing."
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "urlPath": "/dekoratoren/env"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {}
+      }
+    }
+  ]
+}
