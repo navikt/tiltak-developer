@@ -21,3 +21,6 @@ node_modules/
 
 # Eksport fra fnr-guard kan inneholde personopplysninger.
 /fnr-funn*.txt
+
+# Kubeconfig for det lokale kind-clusteret.
+/.kind/

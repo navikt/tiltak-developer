@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tiltaksgjennomforing-api
+  namespace: tiltak
+spec:
+  replicas: 1
+  # Én pod om gangen. Med to API-er og Kafka er det lite minne å gå på.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: tiltaksgjennomforing-api
+  template:
+    metadata:
+      labels:
+        app: tiltaksgjennomforing-api
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: app
+          image: tiltaksgjennomforing-api:kind
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: kind
+            - name: SPRING_CONFIG_ADDITIONAL_LOCATION
+              value: optional:file:/config/
+            - name: TZ
+              value: Europe/Oslo
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /tiltaksgjennomforing-api/internal/healthcheck
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 5
+            failureThreshold: 60
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 1536Mi
+      volumes:
+        - name: config
+          configMap:
+            name: tiltaksgjennomforing-api-kind
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tiltaksgjennomforing-api
+  namespace: tiltak
+spec:
+  selector:
+    app: tiltaksgjennomforing-api
+  ports:
+    - port: 8080
+      targetPort: 8080

@@ -1,0 +1,28 @@
+{
+  "mappings": [
+    {
+      "request": { "method": "GET", "urlPath": "/idporten/.well-known/openid-configuration" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "jsonBody": {
+          "issuer": "http://mock-oauth2-server:8080/idporten",
+          "authorization_endpoint": "http://mock-oauth2-server:8080/idporten/authorize",
+          "end_session_endpoint": "http://mock-oauth2-server:8080/idporten/endsession",
+          "revocation_endpoint": "http://mock-oauth2-server:8080/idporten/revoke",
+          "token_endpoint": "http://mock-oauth2-server:8080/idporten/token",
+          "userinfo_endpoint": "http://mock-oauth2-server:8080/idporten/userinfo",
+          "jwks_uri": "http://mock-oauth2-server:8080/idporten/jwks",
+          "introspection_endpoint": "http://mock-oauth2-server:8080/idporten/introspect",
+          "response_types_supported": ["code", "none", "id_token", "token"],
+          "response_modes_supported": ["query", "fragment", "form_post"],
+          "subject_types_supported": ["public"],
+          "id_token_signing_alg_values_supported": ["ES256", "ES384", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512"],
+          "code_challenge_methods_supported": ["plain", "S256"],
+          "acr_values_supported": ["idporten-loa-substantial", "idporten-loa-high"],
+          "ui_locales_supported": ["nb", "nn", "en", "se"]
+        }
+      }
+    }
+  ]
+}

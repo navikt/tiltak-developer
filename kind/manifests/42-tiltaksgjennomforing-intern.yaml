@@ -1,0 +1,151 @@
+# tiltaksgjennomforing (intern) i prodmodus: veileder og beslutter.
+# Wonderwall logger inn mot Entra ID (mock-oauth2-server). Appen validerer tokenet selv (oasis)
+# og henter on-behalf-of-token via Texas før kall til API-et.
+# Den interne dekoratøren (Modia) er ikke mocket. CSP-en tillater bare scripts fra *.nav.no,
+# og appen bruker ikke hendelser fra dekoratøren. Appen vises uten Modia-header.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tiltaksgjennomforing-intern
+  namespace: tiltak
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: tiltaksgjennomforing-intern
+  template:
+    metadata:
+      labels:
+        app: tiltaksgjennomforing-intern
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: app
+          image: tiltaksgjennomforing:kind
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          env:
+            - name: MILJO
+              value: dev-gcp
+            - name: ENABLE_INTERNAL_MENU
+              value: "true"
+            - name: INTERN_INGRESS
+              value: "true"
+            - name: API_URL
+              value: http://tiltaksgjennomforing-api:8080
+            - name: API_SCOPE
+              value: api://kind.arbeidsgiver.tiltaksgjennomforing-api/.default
+            - name: MODIACONTEXTHOLDER_API_SCOPE
+              value: api://kind.personoversikt.modiacontextholder/.default
+            - name: LOGIN_URL
+              value: /oauth2/login?redirect=/tiltaksgjennomforing
+            - name: LOGOUT_URL
+              value: /oauth2/logout
+            - name: STILLINGSTITLER_URL
+              value: http://eksterne-mocks:8080/stillingstitler
+            - name: AZURE_APP_CLIENT_ID
+              value: tiltaksgjennomforing-intern
+            - name: AZURE_OPENID_CONFIG_ISSUER
+              value: http://mock-oauth2-server:8080/azuread
+            - name: AZURE_OPENID_CONFIG_JWKS_URI
+              value: http://mock-oauth2-server:8080/azuread/jwks
+            - name: NAIS_TOKEN_ENDPOINT
+              value: http://127.0.0.1:7164/api/v1/token
+            - name: NAIS_TOKEN_EXCHANGE_ENDPOINT
+              value: http://127.0.0.1:7164/api/v1/token/exchange
+            - name: NAIS_TOKEN_INTROSPECTION_ENDPOINT
+              value: http://127.0.0.1:7164/api/v1/introspect
+            - name: NAIS_APP_NAME
+              value: tiltaksgjennomforing-intern
+            - name: NAIS_NAMESPACE
+              value: arbeidsgiver
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+            limits:
+              memory: 384Mi
+        - name: wonderwall
+          image: ghcr.io/nais/wonderwall@sha256:5b208872fb5bdbc6f2904a9b19e7de62f12e731ece2d6e338037dbb02a101eda
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 7564
+          env:
+            - name: WONDERWALL_BIND_ADDRESS
+              value: 0.0.0.0:7564
+            - name: WONDERWALL_PROBE_BIND_ADDRESS
+              value: 0.0.0.0:7565
+            - name: WONDERWALL_UPSTREAM_HOST
+              value: 127.0.0.1:3000
+            - name: WONDERWALL_INGRESS
+              value: http://localhost:3010
+            - name: WONDERWALL_COOKIE_PREFIX
+              value: tiltaksgjennomforing-intern
+            - name: WONDERWALL_OPENID_PROVIDER
+              value: azure
+            - name: WONDERWALL_OPENID_WELL_KNOWN_URL
+              value: http://mock-oauth2-server:8080/azuread/.well-known/openid-configuration
+            - name: WONDERWALL_OPENID_CLIENT_ID
+              value: tiltaksgjennomforing-intern
+            - name: WONDERWALL_OPENID_CLIENT_SECRET
+              value: kind-ikke-hemmelig
+            # Etter utlogging sendes brukeren til landingssiden.
+            - name: WONDERWALL_OPENID_POST_LOGOUT_REDIRECT_URI
+              value: http://localhost:8000
+            - name: WONDERWALL_LOG_FORMAT
+              value: text
+            - name: WONDERWALL_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: tiltaksgjennomforing-intern-auth
+                  key: wonderwall-encryption-key
+          readinessProbe:
+            tcpSocket:
+              port: 7564
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+        - name: texas
+          image: ghcr.io/nais/texas@sha256:074bb64f379ce5a70989d5c529f9e7566cf770d16619611f6ce1481abe0645d7
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: BIND_ADDRESS
+              value: 127.0.0.1:7164
+            - name: AZURE_ENABLED
+              value: "true"
+            - name: AZURE_APP_CLIENT_ID
+              value: tiltaksgjennomforing-intern
+            - name: AZURE_APP_WELL_KNOWN_URL
+              value: http://mock-oauth2-server:8080/azuread/.well-known/openid-configuration
+            - name: AZURE_APP_JWK
+              valueFrom:
+                secretKeyRef:
+                  name: tiltaksgjennomforing-intern-auth
+                  key: client-jwk
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tiltaksgjennomforing-intern
+  namespace: tiltak
+spec:
+  selector:
+    app: tiltaksgjennomforing-intern
+  ports:
+    - port: 3010
+      targetPort: 7564

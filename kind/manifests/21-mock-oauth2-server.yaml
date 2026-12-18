@@ -1,0 +1,74 @@
+# mock-oauth2-server etterligner ID-porten, TokenX og Entra ID.
+# Nettleseren og podene bruker samme adresse, http://mock-oauth2-server:8080. Utenfor clusteret
+# peker scripts/kind-browser.sh navnet mot 127.0.0.1, og scripts/kind-port-forward.sh videresender porten.
+# Dermed blir issuer i tokenene lik uansett hvem som spør.
+# Signeringsnøklene lages på nytt når poden starter. Start da Wonderwall og API-ene på nytt også,
+# ellers avviser de tokens med de nye nøklene. scripts/kind-up.sh gjør dette.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mock-oauth2-server
+  namespace: tiltak
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mock-oauth2-server
+  template:
+    metadata:
+      labels:
+        app: mock-oauth2-server
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: mock-oauth2-server
+          image: ghcr.io/navikt/mock-oauth2-server@sha256:b9fa251aefee22a97c32534d23a1c400f01dbd483ab263b013d89f6d60d96691 # 6.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SERVER_PORT
+              value: "8080"
+            # Innloggingssiden viser ferdige testbrukere (kind/innlogging/login.html).
+            # tokenCallbacks setter aud til klient-ID-en på tokens fra innloggingen, som i prod.
+            # On-behalf-of (jwt-bearer) og TokenX-veksling får aud fra scope eller audience i forespørselen.
+            # Claims fra innloggingssiden beholdes.
+            # TokenX gjør om acr ved veksling: idporten-loa-high blir Level4. Mocken setter alltid Level4,
+            # fordi Wonderwall bare slipper gjennom idporten-loa-high. Level3 testes derfor ikke.
+            - name: JSON_CONFIG
+              value: >-
+                {"interactiveLogin": true, "httpServer": "NettyWrapper", "loginPagePath": "/innlogging/login.html", "tokenCallbacks": [
+                {"issuerId": "idporten", "requestMappings": [{"requestParam": "grant_type", "match": "authorization_code", "claims": {"aud": ["${clientId}"]}}]},
+                {"issuerId": "azuread", "requestMappings": [{"requestParam": "grant_type", "match": "authorization_code", "claims": {"aud": ["${clientId}"]}},
+                  {"requestParam": "grant_type", "match": "urn:ietf:params:oauth:grant-type:jwt-bearer", "claims": {"aud": ["${scope}"]}}]},
+                {"issuerId": "tokenx", "requestMappings": [{"requestParam": "grant_type", "match": "urn:ietf:params:oauth:grant-type:token-exchange", "claims": {"acr": "Level4", "aud": ["${audience}"]}}]}]}
+          volumeMounts:
+            - name: innlogging
+              mountPath: /innlogging
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /isalive
+              port: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: innlogging
+          configMap:
+            name: mock-oauth2-innlogging
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mock-oauth2-server
+  namespace: tiltak
+spec:
+  selector:
+    app: mock-oauth2-server
+  ports:
+    - port: 8080
+      targetPort: 8080

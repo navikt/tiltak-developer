@@ -1,0 +1,65 @@
+# Mock av dekoratørene. Teamets kode bruker bare kontrakten mot dekoratøren:
+#   /ssr       header, footer og scripts som HTML (nav-dekoratoren-moduler)
+#   /api/csp   CSP-direktiver
+#   /api/version
+#   /          landingssiden for clusteret (kind/landingsside/index.html)
+# Svarene ligger i ConfigMap eksterne-mocks, som lages fra kind/mocks/.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eksterne-mocks
+  namespace: tiltak
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: eksterne-mocks
+  template:
+    metadata:
+      labels:
+        app: eksterne-mocks
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: wiremock
+          image: wiremock/wiremock@sha256:0d4ecb3e4dc8213fd7a4d37d6a78f6e6b553a6d2e15bd51b0999781282ac61b3 # 3.13.2
+          imagePullPolicy: IfNotPresent
+          args: ["--port", "8080", "--disable-banner", "--no-request-journal"]
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: mappings
+              mountPath: /home/wiremock/mappings
+              readOnly: true
+            - name: landingsside
+              mountPath: /home/wiremock/__files/landingsside
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /__admin/health
+              port: 8080
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: mappings
+          configMap:
+            name: eksterne-mocks
+        - name: landingsside
+          configMap:
+            name: landingsside
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: eksterne-mocks
+  namespace: tiltak
+spec:
+  selector:
+    app: eksterne-mocks
+  ports:
+    - port: 8080
+      targetPort: 8080
